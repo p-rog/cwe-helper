@@ -337,7 +337,14 @@ def cmd_ghsa(args):
     print(f"  Advisory CWE(s): {', '.join(filter(None, cwes)) or '(none)'}   <-- hint only; re-verify")
     print("  References:")
     for r in data.get("references", [])[:8]:
-        print(f"    - {r.get('url')}")
+        if isinstance(r, str):
+            ref_url = r
+        elif isinstance(r, dict):
+            ref_url = r.get("url")
+        else:
+            ref_url = None
+        if ref_url:
+            print(f"    - {ref_url}")
 
 
 def main():
