@@ -42,11 +42,13 @@ Behavior notes:
   returns only `ChildOf` parents and may omit category/view parents — use `ancestors?view=` to see the
   full chain.
 - The weakness JSON mirrors the XML: key fields include `ID`, `Name`, `Abstraction`, `Structure`,
-  `Status`, `Description`, `ExtendedDescription`, `RelatedWeaknesses` (with `Nature`, `CweID`,
+  `Description`, `ExtendedDescription`, `RelatedWeaknesses` (with `Nature`, `CweID`,
   `ViewID`, `Ordinal`), `ApplicablePlatforms`, `ModesOfIntroduction`, `CommonConsequences`,
   `ObservedExamples` (`Reference`, `Description`, `Link`), `AlternateTerms`, `DetectionMethods`,
   `PotentialMitigations`, and **`MappingNotes`** (`Usage`, `Rationale`, `Comments`, `Suggestions`).
-  Field names vary slightly by release; inspect the JSON rather than assuming.
+  Field names vary slightly by release; inspect the JSON rather than assuming. Do not inspect,
+  display, or use the CWE `Status` field: it is not maintained consistently. Use mapping usage
+  and explicit `DEPRECATED:`/`OBSOLETE:` name markings for eligibility.
 
 ### Offline fallback — CWE XML
 Download the complete corpus (zipped XML) from `https://cwe.mitre.org/data/downloads.html`

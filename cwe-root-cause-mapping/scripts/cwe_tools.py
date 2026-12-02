@@ -136,7 +136,6 @@ def _summ(w):
         "name": _ci_get(w, "Name", default=""),
         "abstraction": _ci_get(w, "Abstraction", default=""),
         "structure": _ci_get(w, "Structure", default=""),
-        "status": _ci_get(w, "Status", default=""),
         "usage": _mapping_usage(w),
         "suggestions": _suggestions(w),
         "description": (_ci_get(w, "Description", default="") or "")[:400],
@@ -144,10 +143,10 @@ def _summ(w):
 
 
 def _verdict(s):
-    status = (s.get("status") or "").lower()
+    name = (s.get("name") or "").strip().upper()
     ab = (s.get("abstraction") or "").lower()
     us = (s.get("usage") or "").lower()
-    if "deprecat" in status or "obsolete" in status:
+    if name.startswith(("DEPRECATED:", "OBSOLETE:")):
         return "INVALID — deprecated/obsolete entry; never suggest."
     if ab == "pillar":
         return "INVALID — Pillar is too abstract; resolve to a Base/Variant descendant."
@@ -188,7 +187,6 @@ def _load_xml(path):
                 "Name": el.get("Name", ""),
                 "Abstraction": el.get("Abstraction", "Category" if local(el.tag) == "Category" else ("View" if local(el.tag) == "View" else "")),
                 "Structure": el.get("Structure", ""),
-                "Status": el.get("Status", ""),
                 "_type": local(el.tag),
             }
             for child in el.iter():
@@ -216,16 +214,25 @@ def _fetch_weaknesses(ids, args):
     return _ci_get(data, "Weaknesses", default=data if isinstance(data, list) else []) or []
 
 
+def _without_status(value):
+    """Remove unreliable Status metadata from JSON output without interpreting it."""
+    if isinstance(value, dict):
+        return {k: _without_status(v) for k, v in value.items() if str(k).lower() != "status"}
+    if isinstance(value, list):
+        return [_without_status(v) for v in value]
+    return value
+
+
 def cmd_get(args):
     ids = [i.strip() for i in args.ids.split(",") if i.strip()]
     ws = _fetch_weaknesses(ids, args)
     if args.json:
-        print(json.dumps(ws, indent=2))
+        print(json.dumps(_without_status(ws), indent=2))
         return
     for w in ws:
         s = _summ(w)
         print(f"CWE-{s['id']}  {s['name']}")
-        print(f"  Abstraction: {s['abstraction'] or '?'}   Structure: {s['structure'] or '?'}   Status: {s['status'] or '?'}")
+        print(f"  Abstraction: {s['abstraction'] or '?'}   Structure: {s['structure'] or '?'}")
         print(f"  Mapping Usage: {s['usage'] or '(not found)'}")
         if s["suggestions"]:
             print(f"  Suggestions:  {', '.join(s['suggestions'])}")
@@ -245,7 +252,7 @@ def cmd_check(args):
         print(json.dumps({**s, "verdict": v}, indent=2))
         return
     print(f"CWE-{s['id']}  {s['name']}")
-    print(f"  Abstraction: {s['abstraction'] or '?'}   Mapping Usage: {s['usage'] or '(not found)'}   Status: {s['status'] or '?'}")
+    print(f"  Abstraction: {s['abstraction'] or '?'}   Mapping Usage: {s['usage'] or '(not found)'}")
     print(f"  Verdict: {v}")
     if s["suggestions"]:
         print(f"  Better entries (from Mapping Notes): {', '.join(s['suggestions'])}")
