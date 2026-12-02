@@ -33,6 +33,10 @@ A suggested CWE **MUST**:
 4. **Match the environment.** Do not suggest a software-only CWE for a hardware root cause, or a
    Variant tied to a language/technology that is not present.
 
+Do not inspect, display, or use the CWE `Status` field; it is not maintained consistently.
+Reject deprecated or obsolete entries through their Mapping Usage and explicit
+`DEPRECATED:`/`OBSOLETE:` name markings.
+
 ### The only exception for Class
 A `Class` may be suggested **only if all** of these hold, and you must label it explicitly as a
 fallback:

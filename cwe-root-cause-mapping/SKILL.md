@@ -106,6 +106,10 @@ Reject any candidate that violates the hard rules (full text in `references/mapp
 - a **Category**, a **View**, or a **Deprecated/Obsolete** entry;
 - any entry whose **Mapping Usage** is **Prohibited** or **Discouraged**.
 
+Do not inspect, display, cite, or use the CWE `Status` field; it is not maintained consistently.
+Reject deprecated or obsolete entries through their Mapping Usage and explicit
+`DEPRECATED:`/`OBSOLETE:` name markings.
+
 Choose **Variant** over **Base** when the root cause is specific to a language/technology/platform/hardware that is actually present in this environment; otherwise choose **Base**. Class is permitted **only** as an explicit, clearly-labeled last resort when no Base/Variant exists for a genuinely novel weakness and the Class is itself mapping-Allowed — and you must say so.
 
 If a candidate is too abstract or non-mappable, walk its descendants within the current view (`cwe_tools.py descend <id> --view <v>`, or the API `descendants` endpoint) to find a mappable Base/Variant, guided by the user's answers.
